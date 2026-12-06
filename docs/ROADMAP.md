@@ -30,7 +30,7 @@ A0 → A1 → P2.1 → P2.2 → A2 → A3 → A4 → P2.3–P2.4 → A5 → P2.5
 | ID | Milestone | Needs | Status |
 |---|---|---|---|
 | A0 | Audit + architecture docs (no code) | P1.7 | Verified |
-| A1 | Monorepo foundation (pnpm workspace, turbo, packages/tsconfig, eslint-config, types from OpenAPI with staleness check, api-client; web switched, no behaviour change) | A0 | Not started |
+| A1 | Monorepo foundation (pnpm workspace, turbo, packages/tsconfig, eslint-config, types from OpenAPI with staleness check, api-client; web switched, no behaviour change) | A0 | Verified (local) |
 | A2 | RBAC + audit + suspension (migration 0003; identity module move first) | A1, P1.7 | Not started |
 | A3 | Admin app shell (:3001, staff-only login, Overview with real metrics) | A2, D-012 | Not started |
 | A4 | Admin users module (list/detail, suspend, role change, audited) | A3 | Not started |
@@ -203,3 +203,38 @@ AC: inventory of the repo vs the engineering prompt; a gap list; `docs/architect
   - **Verified (hosted):** GitHub Actions run 47654549703 (A0, commit 811d0f0) and run 47655698035 (addendum, commit
     72a7fd4) are green, all four jobs: https://github.com/khabibro/hantopik/actions/runs/47654549703,
     https://github.com/khabibro/hantopik/actions/runs/47655698035
+
+### A1 — Monorepo foundation
+AC: pnpm workspace + turbo; packages/tsconfig, eslint-config; packages/types generated from OpenAPI with a CI check
+that fails if stale; packages/api-client; apps/web switched with no behaviour change; `make ci` green; hosted CI green.
+- **Verified (local) 2026-12-06** on macOS 27.2.1, branch `m/a1-monorepo` from `main` = `a9b693a`. Node 22.23.1,
+  pnpm 9.15.0 (root `packageManager`), turbo 2.11.14, openapi-typescript 7.13.0. Decision D-014.
+  - `make ci` exit 0 with the turbo cache cleared (41 s): db-up · lint · typecheck · **types** · test · content-check ·
+    e2e all PASS. pytest **56 passed** · vitest web **31 passed** (unchanged) + api-client **15 passed** (new) ·
+    Playwright **49 passed** · axe **24 checks, 0 violations of any impact, 0 incomplete**. `make build` (turbo) OK.
+  - No behaviour change, checked: the web app's effective `tsc --showConfig` is byte-identical before and after
+    the switch to `@hantopik/tsconfig`; its effective ESLint config is identical except the new
+    `no-restricted-imports` boundary rule; all 575 packages in the old lockfile are still resolved at the same
+    versions (added only turbo, openapi-typescript, typescript-eslint 8.74.0 and their dependencies). Existing
+    vitest, Playwright and axe tests were not edited. The web keeps its `apiFetch`/`refreshSession`/`goToSignin`
+    exports, so no call site changed; the client sends the same `fetch(url, init)` the existing tests assert on.
+  - Types staleness (`make types-check`, CI job `types`): passes on a clean tree; adding a field to the API's
+    `Health` model without regenerating → exit 2 "packages/types is stale"; a committed hand edit of
+    `src/openapi.ts` (throwaway branch, deleted) → exit 2. The export is identical with a hostile env
+    (`JWT_SECRET=short`, bogus `DATABASE_URL`).
+  - Typed client: a probe file with an unknown path, a wrong body, an undefined method, a missing body and a wrong
+    response type gave 5 tsc errors on exactly those lines. api-client tests were mutation-checked: removing the
+    single flight, the `/auth/*` exclusion or the CSRF header each fails a test.
+  - Boundary rule: `../../admin/...`, `../../../apps/admin/...` and `hantopik-admin/...` imports are rejected; `@/`,
+    relative in-app and `@hantopik/*` imports pass.
+  - Reviews (WORKFLOW): security-reviewer: no CRITICAL/HIGH/MEDIUM. fastapi-reviewer: no CRITICAL/HIGH/MEDIUM; its
+    LOW 1 (a bad local `.env` could break the export) fixed in this milestone. Noted for later: the OpenAPI spec
+    documents 422 as FastAPI's `HTTPValidationError` and lists no other error responses, so the generated types
+    have no error schema (the client parses the error shape at runtime); `scripts/` is not under `mypy app`.
+    `pnpm audit --prod`: 4 advisories (2 high, 2 moderate), all `postcss@8.4.31` inside `next@15.5.29`, the same
+    as on `main` (fix with a Next bump).
+  - Kept outside the client on purpose: the web middleware's server-to-server `/me` + refresh with cookie forwarding
+    (D-010), because the client must not know cookie names (monorepo-boundaries).
+  - Carried over from the A0 gap list, not in the A1 AC (several would change behaviour): security headers for web,
+    tighter CORS, `/api/docs` basic auth outside local/test, env validation script per mode, `docs/operations/`,
+    `docs/domains/`, `docs/archive/`, `AGENTS.md`.

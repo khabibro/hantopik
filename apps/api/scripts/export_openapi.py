@@ -9,6 +9,7 @@ Usage (from apps/api): PYTHONPATH=. uv run python scripts/export_openapi.py <out
 
 import json
 import os
+import secrets
 import sys
 from pathlib import Path
 
@@ -16,8 +17,11 @@ from pathlib import Path
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit("usage: export_openapi.py <output.json>")
-    # Before importing the app: env vars win over .env, and APP_ENV=test needs no JWT_SECRET.
+    # Before importing the app (it builds settings at import): env vars win over .env, so the
+    # caller's .env cannot change or break the export. None of these reach the spec.
     os.environ["APP_ENV"] = "test"
+    os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
+    os.environ["DATABASE_URL"] = "postgresql+psycopg://openapi:export@127.0.0.1:1/openapi_export"
 
     from app.core.config import Settings
     from app.main import create_app
