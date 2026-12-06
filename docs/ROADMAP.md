@@ -10,10 +10,10 @@ Statuses: Not started · Ready · In progress · In review · Verified · Blocke
 | P1.1 | Repo scaffold | — | Verified |
 | P1.2 | API skeleton, DB, migration 0001 | P1.1 | Verified |
 | P1.3 | Web skeleton, tokens, 5-destination shell | P1.1 | Verified |
-| P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Verified (local) |
+| P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Verified |
 | P1.5 | Staging deploy + Sentry | P1.4, P0.1 | Blocked (hosts not chosen) |
 | P1.6 | Landing + waitlist | P1.5 | Not started |
-| P1.7 | Auth, profile, consent, shell | P1.4 | Not started |
+| P1.7 | Auth, profile, consent, shell | P1.4 | In progress |
 | P2.1 | Content pipeline (minimal) | P1.2 | Not started |
 | P2.2 | Rule engine core | P1.2 | Not started |
 | P2.3 | Q54 workspace + submission + worker | P1.7, P2.1, P2.2 | Not started |
@@ -106,4 +106,5 @@ AC1: a deliberate type error fails CI. AC2: a clean branch passes.
     - The first attempt at the API probe was itself blocked by the pre-commit hook (`ruff format` wanted two
       blank lines), confirming pre-commit lints only the changed app; the probe was re-spaced and re-run.
     - (`export` was added to the TS probe so eslint's unused-variable rule would not stop it at pre-commit.)
-  - Hosted run: check https://github.com/khabibro/hantopik/actions after push.
+  - **Verified (hosted)**: GitHub Actions run 47650247632 (push to `main`, commit e1540df) is green, all four jobs succeeded (api, web, content-check,
+    e2e): https://github.com/khabibro/hantopik/actions/runs/47650247632
