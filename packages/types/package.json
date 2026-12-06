@@ -1,0 +1,19 @@
+{
+  "name": "@hantopik/types",
+  "version": "0.0.0",
+  "private": true,
+  "description": "TS types GENERATED from the API's OpenAPI spec. Never edit by hand: run `make types`.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json --output src/openapi.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@hantopik/tsconfig": "workspace:*",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.8.0"
+  }
+}
