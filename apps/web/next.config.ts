@@ -6,6 +6,8 @@ const API_INTERNAL_URL = (process.env.API_INTERNAL_URL ?? "http://localhost:8000
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Internal workspace packages ship TypeScript source; Next compiles them with the app.
+  transpilePackages: ["@hantopik/api-client", "@hantopik/types"],
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${API_INTERNAL_URL}/api/v1/:path*` }];
   },
