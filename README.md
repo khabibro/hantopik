@@ -12,7 +12,7 @@ apps/api     FastAPI modular monolith (Python 3.12, SQLAlchemy 2, Alembic, Pydan
 apps/web     Next.js App Router (TypeScript, Tailwind, vitest)
 content/     Lessons, structures, items, taxonomy as YAML + JSON Schema (reviewed by PR)
 eval/        Evaluation fixtures and gold sets
-docs/        DECISIONS.md, ROADMAP.md, MASTER_PLAN.md, TASKS.md
+docs/        DECISIONS.md, ROADMAP.md, WORKFLOW.md, architecture/, api/
 scripts/     dev runner, content check
 ```
 
@@ -72,4 +72,4 @@ See `docs/WORKFLOW.md`.
   Every score surface says: *AI estimate – not an official TOPIK score*.
 - No copyrighted book text anywhere in the repo, DB, fixtures or prompts.
 
-See `docs/DECISIONS.md` and `docs/ROADMAP.md`.
+See `docs/DECISIONS.md`, `docs/ROADMAP.md` and `docs/architecture/system-overview.md`.

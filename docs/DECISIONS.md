@@ -74,8 +74,23 @@ always overwritten). The shell sends users without a profile or the required con
 Practice stays hidden. Playwright now starts the API as well (APP_ENV=test, database
 `hantopik_e2e_test`), so CI's e2e job has a Postgres service and uv.
 
+## D-011 · Where content is authored (2026-12-06) — OPEN, needs founder approval before A7
+Not in force. Options: (1) YAML in git is the source of truth, admin is read/preview only; (2) admin
+authoring for listening/reading items and mocks, writing content stays in git; (3) admin authoring for
+everything with a nightly YAML export. Pros, cons and migration paths:
+`docs/architecture/d-011-content-authoring.md`. Until decided, content is YAML in git (P2.1) and the admin
+content browser (A5) is read-only.
+
+## D-012 · Admin session isolation (2026-12-06) — PROPOSED, needs founder approval before A3
+Not in force. Browsers do not scope cookies by port, so on `localhost:3000` and `localhost:3001` the
+student and admin apps would share `ht_access`/`ht_refresh`. Proposal: admin cookies `ht_admin_access` /
+`ht_admin_refresh`; access tokens carry `aud=web` or `aud=admin` and each app's cookie is only accepted
+for its audience; staff refresh families end 8 h after sign-in. Details: `docs/architecture/security.md`.
+
 ## Pending (needs the founder)
 - Hosting for staging (blocks P1.5).
 - Magic-link email provider (blocks sign-in in staging; P1.7 works locally and in CI via the dev outbox).
 - Consent legal text, AI provider name and processing country (P0 legal slot); the consent screen
   shows DRAFT placeholders from `apps/web/lib/strings.ts` until then (version `draft-1`).
+- D-011 (content authoring) and D-012 (admin session isolation), above.
+- MASTER_PLAN and the Build Playbook are referenced but not in the repo (see `docs/architecture/a0-audit.md` §5).
