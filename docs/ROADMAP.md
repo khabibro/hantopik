@@ -22,6 +22,25 @@ Statuses: Not started · Ready · In progress · In review · Verified · Blocke
 | P2.6 | Transfer test, learning state, minimal Today/Progress | P2.5 | Not started |
 | P2.7 | Q53 slice (chart, figures, number check) | P2.6 | Not started |
 
+### Admin and platform milestones (Master Engineering Prompt v2)
+
+Interleaved with P2.x; the writing loop stays on the critical path. Build order:
+A0 → A1 → P2.1 → P2.2 → A2 → A3 → A4 → P2.3–P2.4 → A5 → P2.5–P2.7 → A6 → A7 → A8 → A9 → A10.
+
+| ID | Milestone | Needs | Status |
+|---|---|---|---|
+| A0 | Audit + architecture docs (no code) | P1.7 | Verified (local) |
+| A1 | Monorepo foundation (pnpm workspace, turbo, packages/tsconfig, eslint-config, types from OpenAPI with staleness check, api-client; web switched, no behaviour change) | A0 | Not started |
+| A2 | RBAC + audit + suspension (migration 0003; identity module move first) | A1, P1.7 | Not started |
+| A3 | Admin app shell (:3001, staff-only login, Overview with real metrics) | A2, D-012 | Not started |
+| A4 | Admin users module (list/detail, suspend, role change, audited) | A3 | Not started |
+| A5 | Admin content browser, Stage A (read-only, versions/diff, identical preview) | A3, P2.1 | Not started |
+| A6 | Reviews + AI ops (review labels to eval/, ai_call_log viewer, budget pause) | A3, P2.4 | Not started |
+| A7 | Content authoring, Stage B | A5, **D-011 approved** | Blocked (D-011) |
+| A8 | Media storage + listening admin | A3, storage decision (P1.5) | Blocked (storage not chosen) |
+| A9 | Reading/listening question bank + mock builder (one item model, frozen snapshots) | A5, A8 | Not started |
+| A10 | Analytics (date-filtered, real queries, fixture-tested charts) | A3, P2.x data | Not started |
+
 A milestone is **Verified** only when its acceptance criteria were run and the evidence is recorded below.
 
 ## Evidence log
@@ -158,3 +177,18 @@ AC2: user A cannot read user B's profile or consents. AC3: an expired link shows
     their input (could include secrets). Tests that set cookies with `domain="testserver"` were not sending them
     (the jar uses `testserver.local`); they now send an explicit Cookie header and assert the error code.
   - Hosted run: check https://github.com/khabibro/hantopik/actions after push.
+
+### A0 — Audit + architecture docs
+AC: inventory of the repo vs the engineering prompt; a gap list; `docs/architecture/*` drafted; the D-011 proposal written.
+- **Verified (local) 2026-12-06** on branch `m/a0-audit`, from `main` = `162d9c4`.
+  - Inventory and gap list: `docs/architecture/a0-audit.md` (section-by-section fit, gaps ordered by milestone,
+    7 conflicts/questions, missing inputs). Route list checked against the live OpenAPI spec (9 operations).
+  - Drafted: `docs/architecture/{system-overview, monorepo-boundaries, backend-modules, admin, database, security}.md`
+    and `docs/api/overview.md`. Each separates what is built (Now) from what is planned (Target + milestone).
+  - D-011: options, pros, cons and migration paths in `docs/architecture/d-011-content-authoring.md`; recorded as
+    OPEN in DECISIONS (no option chosen). D-012 (admin session isolation) recorded as PROPOSED.
+  - A-milestones A0–A10 added above with dependencies and build order.
+  - No application code changed: the diff touches only `docs/` and `README.md` (README's references to the missing
+    `MASTER_PLAN.md`/`TASKS.md` replaced). Every repo path the new docs reference exists, except those they
+    describe as missing or planned.
+  - `make ci` exit 0 (42 s): lint, typecheck, pytest 56, vitest 31, Playwright 49 incl. axe, content-check.
