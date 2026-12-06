@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { NAV_LABELS } from "./routes";
+import { signIn } from "./support";
+
+test.beforeEach(async ({ page }) => {
+  await signIn(page);
+});
 
 for (const width of [360, 768, 1280]) {
   test(`keyboard at ${width}px: skip link first, then nav links in order, with a focus ring`, async ({
