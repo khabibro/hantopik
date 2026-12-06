@@ -123,4 +123,5 @@ Implements prompt section 4 (milestone A1); extends D-001.
 - Consent legal text, AI provider name and processing country (P0 legal slot); the consent screen
   shows DRAFT placeholders from `apps/web/lib/strings.ts` until then (version `draft-1`).
 - D-011 (content authoring) and D-012 (admin session isolation), above.
-- MASTER_PLAN and the Build Playbook are referenced but not in the repo (see `docs/architecture/a0-audit.md` §5).
+- ~~MASTER_PLAN and the Build Playbook not in the repo~~: reference copies added as `docs/MASTER_PLAN.md` and
+  `docs/PLAYBOOK.md` (2026-12-06). The Product Specification (samples §6.3, §7.3, §7.4) is still not in the repo.
