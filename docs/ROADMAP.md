@@ -8,7 +8,7 @@ Statuses: Not started · Ready · In progress · In review · Verified · Blocke
 | ID | Milestone | Needs | Status |
 |---|---|---|---|
 | P1.1 | Repo scaffold | — | Verified |
-| P1.2 | API skeleton, DB, migration 0001 | P1.1 | Not started |
+| P1.2 | API skeleton, DB, migration 0001 | P1.1 | Verified |
 | P1.3 | Web skeleton, tokens, 5-destination shell | P1.1 | Not started |
 | P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Not started |
 | P1.5 | Staging deploy + Sentry | P1.4, P0.1 | Blocked (hosts not chosen) |
@@ -43,3 +43,26 @@ AC: a fresh clone reaches `make dev` with API `/health` = 200 and the web home p
        from unmatched routes (raised as `starlette.exceptions.HTTPException`) bypassed it and returned
        `{"detail": "Not Found"}`. Registered it on the Starlette class instead; `test_unknown_route_uses_error_shape` now passes.
   - Committed the generated `apps/api/uv.lock` and `apps/web/pnpm-lock.yaml`.
+
+### P1.2 — API skeleton, DB, migration 0001
+AC1: `alembic upgrade head` and `alembic downgrade base` both work (and upgrade again after a downgrade).
+AC2: a health integration test passes against the real Postgres from docker-compose.
+- **Verified 2026-12-06** on macOS 27.2.1, Postgres 16 (docker-compose), SQLAlchemy 2.1.10, Alembic 1.20.1,
+  psycopg 3.3.9, pydantic-settings 2.16.4.
+  - AC1 on the dev DB: `make migrate-down` (0001 → base), `make migrate` (base → 0001), all exit 0;
+    `alembic current` = `0001 (head)`; `alembic check` = "No new upgrade operations detected".
+    `\d` of app_user / event / flag matches MASTER_PLAN J.1 (named `ck_app_user_role`,
+    `ix_event_name_created_at`); `flag` holds `scores_numeric = false`; `citext` survives downgrade.
+  - AC2: `make test` exit 0 — pytest 8 passed (6 `integration` against `hantopik_test`, 2 unit), vitest 1 passed.
+    Integration: upgrade → `/health` 200 `db: ok` → downgrade base (tables gone, citext kept) → upgrade;
+    `alembic check` clean (types + server defaults compared; confirmed it fails on a deliberate
+    nullable or default change); flag seeded false; role check rejects `superuser`; role defaults to
+    `learner`; citext email; deleting an app_user sets `event.user_id` to null.
+  - `make lint` exit 0 (ruff, eslint) · `make typecheck` exit 0 (mypy strict, 14 files; tsc) · `make content-check` exit 0.
+  - `make dev` (runs `migrate` after `db-up`): `/api/v1/health` 200 `{"status":"ok","version":"0.1.0","db":"ok"}`,
+    web 200 with "HanTopik". `docker stop hantopik-db` → 503
+    `{"error":{"code":"db_unavailable","message":"Database is unavailable"}}` in 4 ms; after `docker start`
+    the API returned 200 again without a restart. Against an unroutable host the 503 came after 2.0 s (connect timeout).
+  - Notes: tests force `DATABASE_URL` to `TEST_DATABASE_URL` before the app is imported and refuse any
+    database name not ending in `_test`; if `TEST_DATABASE_URL` is unset (older local `.env`), it defaults
+    to `hantopik_test`. ruff isort: `alembic` declared third-party (the migrations folder shares the name).

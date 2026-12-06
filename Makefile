@@ -4,7 +4,7 @@ SHELL := /bin/bash
 API_DIR := apps/api
 WEB_DIR := apps/web
 
-.PHONY: help install db-up db-down dev api web lint typecheck test content-check clean
+.PHONY: help install db-up db-down migrate migrate-down dev api web lint typecheck test content-check clean
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -22,7 +22,13 @@ db-up: ## Start Postgres 16 and wait until healthy
 db-down: ## Stop Postgres
 	docker compose down
 
-dev: .env install db-up ## Run Postgres, API (:8000) and web (:3000) together
+migrate: db-up ## Apply Alembic migrations (upgrade head)
+	cd $(API_DIR) && uv run alembic upgrade head
+
+migrate-down: db-up ## Roll back every migration (downgrade base)
+	cd $(API_DIR) && uv run alembic downgrade base
+
+dev: .env install db-up migrate ## Run Postgres, migrations, API (:8000) and web (:3000)
 	./scripts/dev.sh
 
 api: ## Run only the API
@@ -39,7 +45,7 @@ typecheck: ## Type-check API (mypy) and web (tsc)
 	cd $(API_DIR) && uv run mypy app
 	cd $(WEB_DIR) && pnpm typecheck
 
-test: ## Run API (pytest) and web (vitest) tests
+test: db-up ## Run API (pytest, incl. DB integration tests) and web (vitest) tests
 	cd $(API_DIR) && uv run pytest
 	cd $(WEB_DIR) && pnpm test
 

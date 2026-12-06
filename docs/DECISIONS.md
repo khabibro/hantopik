@@ -17,6 +17,10 @@ in Oct 2027. The build playbook's Technical MVP (P1–P2) is still writing-only,
 the writing loop is built first and the other sections extend the same loop and bank engine.
 Listening/reading/mock/bank milestones still need to be added to ROADMAP.md before P3 starts.
 
+## D-004 · Feature flags in the database (2026-12-06)
+Feature flags live in the flag table; scores_numeric seeded false in 0001.
+`FLAG_SCORES_NUMERIC` is removed from `.env.example`. No flags API until `GET /me` (P1.7).
+
 ## Pending (needs the founder)
 - Hosting for staging (blocks P1.5).
 - Magic-link email provider (blocks P1.7 in staging).
