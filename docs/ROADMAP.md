@@ -10,7 +10,7 @@ Statuses: Not started · Ready · In progress · In review · Verified · Blocke
 | P1.1 | Repo scaffold | — | Verified |
 | P1.2 | API skeleton, DB, migration 0001 | P1.1 | Verified |
 | P1.3 | Web skeleton, tokens, 5-destination shell | P1.1 | Verified |
-| P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Not started |
+| P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Verified (local) |
 | P1.5 | Staging deploy + Sentry | P1.4, P0.1 | Blocked (hosts not chosen) |
 | P1.6 | Landing + waitlist | P1.5 | Not started |
 | P1.7 | Auth, profile, consent, shell | P1.4 | Not started |
@@ -88,3 +88,22 @@ AC1: renders correctly at 360, 768 and 1280 px wide. AC2: axe finds no serious o
   - Tokens: every text/background pair checked for WCAG AA (lowest: success/warning text on bg 4.81:1; focus ring
     ≥ 5.6:1). Tailwind's default palette is removed, so only tokens are usable; no raw hex in components.
   - No fixes were needed after the first run.
+
+### P1.4 — CI (GitHub Actions)
+AC1: a deliberate type error fails CI. AC2: a clean branch passes.
+- **Verified (local) 2026-12-06** on macOS 27.2.1, on branch `m/p1.4-ci`. Workflow `.github/workflows/ci.yml`
+  (jobs api / web / content / e2e) runs the same granular make targets as `make ci` (`scripts/ci.sh`).
+  The YAML was parsed and checked locally (PyYAML in a throwaway uv env): triggers, `permissions: contents: read`,
+  concurrency, a timeout on every job, actions pinned to majors, no secrets, every `make` target exists.
+  `uv sync --locked` and `pnpm install --frozen-lockfile` both succeed with the committed lockfiles.
+  - AC2: `make ci` exit 0 — db-up PASS 0 s · lint PASS 2 s · typecheck PASS 2 s · test PASS 4 s
+    (pytest 8, vitest 6) · content-check PASS 0 s · e2e PASS 19 s (Playwright 30, axe 0 violations) · 27 s total.
+  - AC1 on throwaway branch `probe/type-error` (deleted, never pushed; `git ls-remote` shows no probe refs):
+    - `export const x: number = "a"` in `apps/web/lib/flags.ts` → `make ci` FAIL at **typecheck-web**
+      (TS2322), later stages skipped; `git push origin probe/type-error` blocked by the pre-push hook.
+    - `x: int = "a"` in `apps/api/app/api/v1/health.py` → `make ci` FAIL at **typecheck-api**
+      (mypy `[assignment]`); push blocked again.
+    - The first attempt at the API probe was itself blocked by the pre-commit hook (`ruff format` wanted two
+      blank lines), confirming pre-commit lints only the changed app; the probe was re-spaced and re-run.
+    - (`export` was added to the TS probe so eslint's unused-variable rule would not stop it at pre-commit.)
+  - Hosted run: check https://github.com/khabibro/hantopik/actions after push.
