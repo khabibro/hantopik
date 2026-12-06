@@ -30,7 +30,7 @@ A0 → A1 → P2.1 → P2.2 → A2 → A3 → A4 → P2.3–P2.4 → A5 → P2.5
 | ID | Milestone | Needs | Status |
 |---|---|---|---|
 | A0 | Audit + architecture docs (no code) | P1.7 | Verified |
-| A1 | Monorepo foundation (pnpm workspace, turbo, packages/tsconfig, eslint-config, types from OpenAPI with staleness check, api-client; web switched, no behaviour change) | A0 | Verified (local) |
+| A1 | Monorepo foundation (pnpm workspace, turbo, packages/tsconfig, eslint-config, types from OpenAPI with staleness check, api-client; web switched, no behaviour change) | A0 | Verified |
 | A2 | RBAC + audit + suspension (migration 0003; identity module move first) | A1, P1.7 | Not started |
 | A3 | Admin app shell (:3001, staff-only login, Overview with real metrics) | A2, D-012 | Not started |
 | A4 | Admin users module (list/detail, suspend, role change, audited) | A3 | Not started |
@@ -238,3 +238,5 @@ that fails if stale; packages/api-client; apps/web switched with no behaviour ch
   - Carried over from the A0 gap list, not in the A1 AC (several would change behaviour): security headers for web,
     tighter CORS, `/api/docs` basic auth outside local/test, env validation script per mode, `docs/operations/`,
     `docs/domains/`, `docs/archive/`, `AGENTS.md`.
+  - **Verified (hosted):** GitHub Actions run 47660001030 (merge commit 1435349) is green, all five jobs (api, web +
+    packages, types, content-check, e2e): https://github.com/khabibro/hantopik/actions/runs/47660001030
