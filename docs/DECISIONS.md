@@ -29,6 +29,53 @@ Practice is hidden from the nav while the flag is off; `/practice` stays reachab
 `make test` = API unit + Postgres integration (pytest) + vitest; it depends on `db-up`.
 Playwright stays separate in `make e2e`. `make ci` runs both, and CI runs the same granular targets.
 
+## D-007 · Auth in the API (2026-12-06)
+Auth is implemented in the FastAPI app: no Auth.js and no managed auth provider yet, because hosting
+is not chosen. Sign-in is by magic link only.
+- Magic-link tokens: 32 random bytes (URL-safe), sent once by email, stored only as a SHA-256 hash.
+  Valid 15 minutes, single use. At most 5 requests per email per hour (counted from `magic_link`
+  rows; no Redis) → 429 `rate_limited`. The response is always 202 (no account enumeration).
+  `app_user` is created on the first successful verify, never on request; `auth_sub = "email:<uuid>"`.
+- Access token: JWT, HS256, 1 hour, signed with `JWT_SECRET`. `JWT_SECRET` must be ≥ 32 bytes and is
+  required: the API refuses to start without it, except under `APP_ENV=test` (then a random one is
+  generated per process). Claims: `sub` (user id), `typ=access`, `iss=hantopik`, `iat`, `exp`.
+- Refresh token: opaque, 30 days, stored hashed, rotated on every use (same `family_id`).
+  Presenting an already-rotated token revokes the whole family (reuse detection → 401 `refresh_reused`).
+  Logout revokes the family. An access JWT stays valid until it expires (≤ 1 h) after logout; its
+  cookie is cleared.
+- The user id always comes from the token. `app/auth/deps.py`: `current_user()` and
+  `require_consents(*kinds)` (403 `consent_required`, `details.missing`). `REQUIRED_FOR_WRITING =
+  terms + ai_processing_overseas`; the latest row per kind counts and `granted=false` never does.
+- `APP_ENV` gains `test` (local | test | staging | production).
+
+## D-008 · Same-origin API and session cookies (2026-12-06)
+The web app reaches the API through a Next.js rewrite (`/api/v1/*` → `API_INTERNAL_URL`), so cookies
+are first-party. Cookies `ht_access` and `ht_refresh`: httpOnly, `SameSite=Lax`, `Secure` when
+`APP_ENV != local`, `Path=/`. The API accepts `Authorization: Bearer` (wins if both are present) or the
+`ht_access` cookie. State-changing requests that rely on a session cookie (including
+`/auth/refresh` and `/auth/logout`) must send `X-Requested-With: hantopik`, otherwise 403 `csrf`.
+`NEXT_PUBLIC_API_BASE_URL` is removed; the browser always calls relative `/api/v1/...`.
+
+## D-009 · Dev email and outbox (2026-12-06)
+`EmailSender` interface. `ConsoleEmailSender` logs the message and writes it to `dev_outbox`.
+`GET /api/v1/dev/outbox?email=` returns the latest message and its link, and is mounted only when
+`APP_ENV` is local or test; in staging/production the route does not exist (404). In staging/production,
+until a provider is chosen (P1.5), sending fails with 503 `email_unavailable` rather than logging
+sign-in links. The verify errors `link_expired` / `link_used` include `details.email` (the holder of
+the link received it at that address) so the web app can prefill the resend form.
+
+## D-010 · Web session gate and flags from GET /me (2026-12-06)
+Next.js middleware guards the app shell and `/start/*`: with no session cookie it redirects to
+`/signin?next=…`; otherwise it calls `GET /me` server-to-server, refreshes once on 401 (forwarding the
+rotated cookies), and hands the `/me` payload to server components in a request header (`x-ht-me`,
+always overwritten). The shell sends users without a profile or the required consents to onboarding
+(`/start/profile` → `/start/consent`). Web flags are the DB flags from `GET /me` laid over
+`DEFAULT_FLAGS` (supersedes the "until GET /me" part of D-005); `practice_enabled` is not seeded, so
+Practice stays hidden. Playwright now starts the API as well (APP_ENV=test, database
+`hantopik_e2e_test`), so CI's e2e job has a Postgres service and uv.
+
 ## Pending (needs the founder)
 - Hosting for staging (blocks P1.5).
-- Magic-link email provider (blocks P1.7 in staging).
+- Magic-link email provider (blocks sign-in in staging; P1.7 works locally and in CI via the dev outbox).
+- Consent legal text, AI provider name and processing country (P0 legal slot); the consent screen
+  shows DRAFT placeholders from `apps/web/lib/strings.ts` until then (version `draft-1`).

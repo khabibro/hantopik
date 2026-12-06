@@ -37,6 +37,11 @@ Then open:
 - API docs: http://localhost:8000/api/docs
 - Web: http://localhost:3000
 
+Signing in locally: open http://localhost:3000/signin and ask for a link. No email is sent in
+`APP_ENV=local`; the link is printed in the API log and returned by
+`http://localhost:3000/api/v1/dev/outbox?email=<you>` (D-009). The API needs `JWT_SECRET` in `.env`
+(`make .env` generates one for a fresh clone; D-007).
+
 ## Everyday commands
 
 | Command | What it does |
@@ -57,7 +62,8 @@ See `docs/WORKFLOW.md`.
 
 ## Rules that do not change without a decision entry
 
-- REST under `/api/v1`, bearer JWT, error shape `{"error": {"code", "message", "details"?}}`.
+- REST under `/api/v1`, JWT as `Authorization: Bearer` or the `ht_access` cookie (D-007, D-008),
+  error shape `{"error": {"code", "message", "details"?}}`.
 - `user_id` always comes from the verified token, never the request body.
 - Jobs use a Postgres `job` table with `SELECT … FOR UPDATE SKIP LOCKED`. No Redis, no vector DB.
 - AI calls go through the provider adapter; `FakeProvider` is the default locally and in CI.
