@@ -1,0 +1,121 @@
+# Runs the same granular make targets as `make ci` locally (see Makefile, scripts/ci.sh).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  api:
+    name: api (lint, typecheck, unit + integration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hantopik
+          POSTGRES_PASSWORD: hantopik
+          POSTGRES_DB: hantopik
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hantopik -d hantopik"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql+psycopg://hantopik:hantopik@localhost:5432/hantopik
+      TEST_DATABASE_URL: postgresql+psycopg://hantopik:hantopik@localhost:5432/hantopik_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: uv sync --locked
+        working-directory: apps/api
+        run: uv sync --locked
+      - name: lint-api
+        run: make lint-api
+      - name: typecheck-api
+        run: make typecheck-api
+      - name: test-api
+        run: make test-api
+
+  web:
+    name: web (lint, typecheck, vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: pnpm install --frozen-lockfile
+        working-directory: apps/web
+        run: pnpm install --frozen-lockfile
+      - name: lint-web
+        run: make lint-web
+      - name: typecheck-web
+        run: make typecheck-web
+      - name: test-web
+        run: make test-web
+
+  content:
+    name: content-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: content-check
+        run: make content-check
+
+  e2e:
+    name: e2e (Playwright + axe)
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: pnpm install --frozen-lockfile
+        working-directory: apps/web
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium with system deps
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: e2e
+        run: make e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+            apps/web/e2e/screenshots/
+          retention-days: 7
+          if-no-files-found: ignore
