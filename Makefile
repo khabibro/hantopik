@@ -4,7 +4,7 @@ SHELL := /bin/bash
 API_DIR := apps/api
 WEB_DIR := apps/web
 
-.PHONY: help install db-up db-down migrate migrate-down dev api web lint typecheck test content-check clean
+.PHONY: help install db-up db-down migrate migrate-down dev api web lint typecheck test e2e content-check clean
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -48,6 +48,9 @@ typecheck: ## Type-check API (mypy) and web (tsc)
 test: db-up ## Run API (pytest, incl. DB integration tests) and web (vitest) tests
 	cd $(API_DIR) && uv run pytest
 	cd $(WEB_DIR) && pnpm test
+
+e2e: ## Web e2e + axe (Playwright; installs Chromium if needed)
+	cd $(WEB_DIR) && pnpm exec playwright install chromium && pnpm e2e
 
 content-check: ## Validate content/ (full checks arrive in P2.1)
 	python3 scripts/content_check.py content

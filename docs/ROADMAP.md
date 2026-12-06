@@ -9,7 +9,7 @@ Statuses: Not started · Ready · In progress · In review · Verified · Blocke
 |---|---|---|---|
 | P1.1 | Repo scaffold | — | Verified |
 | P1.2 | API skeleton, DB, migration 0001 | P1.1 | Verified |
-| P1.3 | Web skeleton, tokens, 5-destination shell | P1.1 | Not started |
+| P1.3 | Web skeleton, tokens, 5-destination shell | P1.1 | Verified |
 | P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Not started |
 | P1.5 | Staging deploy + Sentry | P1.4, P0.1 | Blocked (hosts not chosen) |
 | P1.6 | Landing + waitlist | P1.5 | Not started |
@@ -66,3 +66,25 @@ AC2: a health integration test passes against the real Postgres from docker-comp
   - Notes: tests force `DATABASE_URL` to `TEST_DATABASE_URL` before the app is imported and refuse any
     database name not ending in `_test`; if `TEST_DATABASE_URL` is unset (older local `.env`), it defaults
     to `hantopik_test`. ruff isort: `alembic` declared third-party (the migrations folder shares the name).
+
+### P1.3 — Web skeleton, tokens, 5-destination shell
+AC1: renders correctly at 360, 768 and 1280 px wide. AC2: axe finds no serious or critical issues on the shell.
+- **Verified 2026-12-06** on macOS 27.2.1, Next 15.5.29, Tailwind 4.3.5, Playwright 1.65.2 (Chromium 159),
+  @axe-core/playwright 4.14.1, pretendard 1.3.9 (OFL-1.1).
+  - `make lint` exit 0 · `make typecheck` exit 0 · `make test` exit 0 (pytest 8 passed; vitest 6 passed:
+    getNavItems default/flag-on, nav renders 4 links + one `aria-current`, 5 links with the flag, isActive, home).
+  - `make e2e` exit 0 — **30 passed** against `next build` + `next start`:
+    - AC1: /today /write /library /progress × 360/768/1280 (12 tests): h1 visible; nav visible with 4 links and
+      exactly one `aria-current="page"`; no horizontal scroll; layout asserted per width (360: bottom bar,
+      full width, every target ≥ 44×44 px; 768: left rail, icon only; 1280: rail with labels, content
+      max-width ≤ 768 px and centred). Screenshots saved to `apps/web/e2e/screenshots/` (gitignored) and reviewed.
+    - AC2 (axe, all rules): /today /write /library /progress /practice and / at 360 and 1280 (12 tests):
+      **0 violations of any impact**, 0 incomplete; 32 rules passed on each shell page, 27 on /.
+    - Keyboard at 360/768/1280: Tab → "Skip to content" (visible, 2 px focus ring) → Today → Write → Library →
+      Progress, each with the focus ring; Enter on the skip link focuses `main#content`.
+    - /practice: hidden from the nav, reachable, shows "Coming soon". `/` is outside the shell and links to /today.
+    - Font: Pretendard loaded from a self-hosted woff2, no non-localhost requests; body 16 px, line-height 27.2 px (1.7),
+      `word-break: keep-all`.
+  - Tokens: every text/background pair checked for WCAG AA (lowest: success/warning text on bg 4.81:1; focus ring
+    ≥ 5.6:1). Tailwind's default palette is removed, so only tokens are usable; no raw hex in components.
+  - No fixes were needed after the first run.

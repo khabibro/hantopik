@@ -21,6 +21,10 @@ Listening/reading/mock/bank milestones still need to be added to ROADMAP.md befo
 Feature flags live in the flag table; scores_numeric seeded false in 0001.
 `FLAG_SCORES_NUMERIC` is removed from `.env.example`. No flags API until `GET /me` (P1.7).
 
+## D-005 · Web flags default (2026-12-06)
+Web flags default in lib/flags.ts until GET /me (P1.7); practice_enabled=false.
+Practice is hidden from the nav while the flag is off; `/practice` stays reachable and shows "Coming soon".
+
 ## Pending (needs the founder)
 - Hosting for staging (blocks P1.5).
 - Magic-link email provider (blocks P1.7 in staging).

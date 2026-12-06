@@ -1,11 +1,19 @@
+import Link from "next/link";
+import { strings } from "@/lib/strings";
+
+// Public placeholder, outside the app shell. Becomes the landing page in P1.6.
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-4 p-6">
-      <h1 className="text-3xl font-bold">HanTopik</h1>
-      <p className="text-base">
-        TOPIK II 쓰기 점수를 올리는 연습: 피드백 → 연결된 문법 → 다시 쓰기 → 새 문제로 확인.
-      </p>
-      <p className="text-sm opacity-70">Development build. Nothing here is live yet.</p>
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 p-6">
+      <h1 className="text-3xl font-bold">{strings.appName}</h1>
+      <p lang="ko">{strings.home.taglineKo}</p>
+      <p className="text-sm text-text-muted">{strings.home.devNote}</p>
+      <Link
+        href="/today"
+        className="inline-flex min-h-11 items-center self-start rounded-md bg-accent px-4 py-2.5 font-medium text-on-accent hover:bg-accent-hover"
+      >
+        {strings.home.openApp}
+      </Link>
     </main>
   );
 }

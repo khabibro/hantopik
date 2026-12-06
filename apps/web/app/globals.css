@@ -1,17 +1,75 @@
 @import "tailwindcss";
 
-/* Full design tokens (neutral palette, one accent, Pretendard) arrive in P1.3. */
-:root {
-  --bg: #fafafa;
-  --fg: #18181b;
+/*
+ * Design tokens (P1.3). Light theme only.
+ * Tailwind's default palette is removed (--color-*: initial), so components can only use these
+ * tokens — never raw hex values. Every text/background pair below meets WCAG AA (4.5:1);
+ * the focus ring meets 3:1 against every background it can sit on.
+ */
+@theme static {
+  --color-*: initial;
+
+  /* Neutral grey scale */
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-border: #d4d4d8;
+  --color-text-muted: #52525b;
+  --color-text: #18181b;
+
+  /* The one accent */
+  --color-accent: #4338ca;
+  --color-accent-hover: #3730a3;
+  --color-accent-subtle: #eef2ff;
+  --color-on-accent: #ffffff;
+  --color-focus: #4f46e5;
+
+  /* Semantic */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  /* Radius */
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Spacing scale: every p-*, m-*, gap-*, size-* step is a multiple of this. */
+  --spacing: 0.25rem;
+
+  /* Focus ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Typography: Pretendard (self-hosted via next/font/local), base 16px, Korean line-height 1.7 */
+  --font-sans:
+    var(--font-pretendard), system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+  --text-base: 1rem;
+  --text-base--line-height: 1.7;
+  --default-line-height: 1.7;
 }
 
-html {
-  background: var(--bg);
-  color: var(--fg);
-}
+@layer base {
+  html {
+    font-size: 100%; /* 16px */
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
 
-body {
-  font-family: "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  line-height: 1.7;
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.7;
+    /* Keep Korean words (eojeol) whole when wrapping; still break over-long tokens. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  /* Visible focus ring on every interactive element (keyboard focus only). */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
 }
