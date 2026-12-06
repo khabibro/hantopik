@@ -3,8 +3,8 @@
  */
 import { strings } from "@/lib/strings";
 
-export const CSRF_HEADER = "X-Requested-With";
-export const CSRF_VALUE = "hantopik";
+// D-008. Defined once in the API client; the middleware uses them for its server-to-server refresh.
+export { CSRF_HEADER, CSRF_VALUE } from "@hantopik/api-client";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 

@@ -1,7 +1,8 @@
 # Monorepo boundaries
 
-Status: draft (A0, 2026-12-06). The JS workspace (pnpm workspaces + Turborepo) and `packages/*`
-arrive in A1; `apps/admin` in A3. Until then only `apps/api` and `apps/web` exist.
+Status: A1 (2026-12-06). The JS workspace (pnpm workspaces + Turborepo, D-014) and `packages/tsconfig`,
+`eslint-config`, `types`, `api-client` exist; `apps/admin` arrives in A3 and `packages/ui` only once both
+apps need it.
 
 ## Target layout
 
@@ -11,7 +12,7 @@ hantopik/
 │   ├── web/      Next.js student app            :3000   (exists)
 │   ├── admin/    Next.js admin dashboard        :3001   (A3)
 │   └── api/      FastAPI + worker               :8000   (exists; worker P2.3)
-├── packages/                                            (A1 unless noted)
+├── packages/                                            (A1 unless noted; exist now)
 │   ├── tsconfig/       shared TS configs
 │   ├── eslint-config/  shared flat config
 │   ├── types/          TS types generated from the API's OpenAPI
@@ -54,7 +55,7 @@ hantopik/
 
 | Rule | Check (milestone) |
 |---|---|
-| Generated types are current | CI regenerates from the API's OpenAPI and fails on a diff (A1) |
-| No cross-app imports | ESLint `no-restricted-imports` in the shared config (A1) |
+| Generated types are current | `make types-check` (CI job `types`) regenerates from the API's OpenAPI and fails on a diff (in place, A1) |
+| No cross-app imports | ESLint `no-restricted-imports` in `@hantopik/eslint-config` (`boundaries.mjs`), used by every app and package: bans `apps/` paths, app package names and relative paths into a sibling app (in place, A1) |
 | No admin capability in web | Every admin route requires a permission (authorisation matrix test, A2); web has no admin routes |
-| No secrets in `NEXT_PUBLIC_*` | Env validation script per mode (A1) |
+| No secrets in `NEXT_PUBLIC_*` | Env validation script per mode (not built yet; carried over from the A0 gap list, see the A1 evidence in ROADMAP) |

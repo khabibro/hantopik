@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "HanTopik internal package (TS source, compiled by the consuming app)",
+  "extends": "./base.json"
+}

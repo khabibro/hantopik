@@ -1,0 +1,21 @@
+{
+  "name": "hantopik",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "make dev",
+    "dev:web": "make web",
+    "dev:api": "make api",
+    "lint": "make lint",
+    "typecheck": "make typecheck",
+    "test": "make test",
+    "build": "make build",
+    "types": "make types"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14"
+  }
+}

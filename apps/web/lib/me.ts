@@ -1,21 +1,24 @@
+import type { Schema } from "@hantopik/types";
 import { DEFAULT_FLAGS, type Flags } from "@/lib/flags";
 
-export type ConsentKind = "terms" | "ai_processing_overseas" | "research_use" | "marketing";
+// Derived from the generated API types (@hantopik/types), so a renamed or removed field fails tsc.
+// The response models type `ui_language`, `exam_format` and the consent keys as plain strings; the
+// web narrows them to the literals the API accepts on input (ProfileUpdate, ConsentIn).
+export type ConsentKind = Schema<"ConsentIn">["kind"];
 
-export type Profile = {
+export type Profile = Pick<
+  Schema<"ProfileOut">,
+  "exam_date" | "target_writing" | "minutes_per_day" | "diagnostic_step"
+> & {
   exam_format: "TOPIK_II_PBT";
-  exam_date: string | null;
-  target_writing: number | null;
-  minutes_per_day: number | null;
-  ui_language: "en" | "ko";
-  diagnostic_step: string | null;
+  ui_language: Schema<"ProfileUpdate">["ui_language"];
 };
 
 export type Me = {
-  user: { id: string; email: string; role: string };
+  user: Pick<Schema<"UserOut">, "id" | "email" | "role">;
   profile: Profile | null;
-  consents: Partial<Record<ConsentKind, { version: string; granted: boolean; created_at: string }>>;
-  flags: Record<string, unknown>;
+  consents: Partial<Record<ConsentKind, Pick<Schema<"ConsentState">, "version" | "granted" | "created_at">>>;
+  flags: Schema<"MeOut">["flags"];
 };
 
 /** Same as the API's REQUIRED_FOR_WRITING. */

@@ -1,71 +1,18 @@
 /**
- * Browser-side API client. Same origin: /api/v1/* is rewritten to the API by Next (D-008), so the
- * session cookies are first-party. Every request carries the CSRF header. On a 401 it refreshes
- * the session once (single flight) and retries.
+ * Browser-side API access for the web app, through @hantopik/api-client: same origin (/api/v1/* is
+ * rewritten to the API by Next, D-008), CSRF header on every request, one single-flight refresh on
+ * a 401, and the API's error shape parsed. Paths and bodies are typed from @hantopik/types.
  */
-import { CSRF_HEADER, CSRF_VALUE } from "@/lib/auth";
+import { createApiClient } from "@hantopik/api-client";
 
-export type ApiError = { code: string; message: string; details?: unknown };
-export type ApiResult<T> = {
-  ok: boolean;
-  status: number;
-  data: T | null;
-  error: ApiError | null;
-  body: unknown;
-};
+export type { ApiError, ApiResult } from "@hantopik/api-client";
 
-let refreshing: Promise<boolean> | null = null;
+const client = createApiClient();
+
+export const apiFetch = client.request;
 
 /** One refresh at a time: concurrent callers share it (a rotated token must not be reused). */
-export function refreshSession(): Promise<boolean> {
-  if (!refreshing) {
-    refreshing = fetch("/api/v1/auth/refresh", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { [CSRF_HEADER]: CSRF_VALUE },
-    })
-      .then((r) => r.ok)
-      .catch(() => false)
-      .finally(() => {
-        refreshing = null;
-      });
-  }
-  return refreshing;
-}
-
-export async function apiFetch<T>(
-  path: string,
-  init: { method?: string; json?: unknown } = {},
-): Promise<ApiResult<T>> {
-  const send = () =>
-    fetch(`/api/v1${path}`, {
-      method: init.method ?? "GET",
-      credentials: "same-origin",
-      headers: {
-        [CSRF_HEADER]: CSRF_VALUE,
-        ...(init.json !== undefined ? { "Content-Type": "application/json" } : {}),
-      },
-      body: init.json !== undefined ? JSON.stringify(init.json) : undefined,
-    });
-
-  let res: Response;
-  try {
-    res = await send();
-    if (res.status === 401 && !path.startsWith("/auth/") && (await refreshSession())) {
-      res = await send();
-    }
-  } catch {
-    return { ok: false, status: 0, data: null, error: null, body: null };
-  }
-  let body: unknown = null;
-  try {
-    body = await res.json();
-  } catch {
-    body = null;
-  }
-  const error = res.ok ? null : ((body as { error?: ApiError } | null)?.error ?? null);
-  return { ok: res.ok, status: res.status, data: res.ok ? (body as T) : null, error, body };
-}
+export const refreshSession = client.refreshSession;
 
 /** Full navigation to /signin, keeping where the user was. */
 export function goToSignin(): void {

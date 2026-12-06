@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 STAGES="db-up:db-up
 lint:lint-api lint-web
 typecheck:typecheck-api typecheck-web
+types:types-check
 test:test-api test-web
 content-check:content-check
 e2e:e2e"

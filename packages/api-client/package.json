@@ -1,0 +1,25 @@
+{
+  "name": "@hantopik/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Thin typed fetch client for the HanTopik API: CSRF header, one silent refresh on 401, error-shape parsing.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hantopik/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@hantopik/eslint-config": "workspace:*",
+    "@hantopik/tsconfig": "workspace:*",
+    "eslint": "^9.30.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

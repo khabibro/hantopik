@@ -1,0 +1,5 @@
+# JS workspace (D-014). Python (apps/api) stays outside pnpm: it has no package.json and is run by make.
+packages:
+  - "apps/*"
+  - "!apps/api"
+  - "packages/*"

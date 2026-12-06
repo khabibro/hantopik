@@ -10,7 +10,8 @@ if printf '%s\n' "$changed" | grep -q '^apps/api/'; then
   echo "pre-commit: make lint-api"
   make --no-print-directory lint-api || status=1
 fi
-if printf '%s\n' "$changed" | grep -q '^apps/web/'; then
+# lint-web covers the web app and the workspace packages it uses (turbo).
+if printf '%s\n' "$changed" | grep -qE '^(apps/web|packages)/'; then
   echo "pre-commit: make lint-web"
   make --no-print-directory lint-web || status=1
 fi

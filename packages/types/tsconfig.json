@@ -1,0 +1,4 @@
+{
+  "extends": "@hantopik/tsconfig/library.json",
+  "include": ["src/**/*.ts"]
+}

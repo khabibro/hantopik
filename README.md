@@ -10,6 +10,7 @@ TOPIK II score-improvement platform. The core learning loop:
 ```
 apps/api     FastAPI modular monolith (Python 3.12, SQLAlchemy 2, Alembic, Pydantic v2, pytest)
 apps/web     Next.js App Router (TypeScript, Tailwind, vitest)
+packages/    shared JS: tsconfig, eslint-config, types (generated from OpenAPI), api-client
 content/     Lessons, structures, items, taxonomy as YAML + JSON Schema (reviewed by PR)
 eval/        Evaluation fixtures and gold sets
 docs/        DECISIONS.md, ROADMAP.md, WORKFLOW.md, architecture/, api/
@@ -20,7 +21,7 @@ scripts/     dev runner, content check
 
 - Docker (for Postgres 16)
 - [uv](https://docs.astral.sh/uv/) (installs Python 3.12 if missing)
-- Node 20+ and pnpm 9 (`corepack enable`)
+- Node 20+ and pnpm 9 (`corepack enable`; the version comes from `packageManager` in the root `package.json`)
 - GNU make
 
 ## Setup (fresh clone, about 5 minutes)
@@ -51,12 +52,19 @@ Signing in locally: open http://localhost:3000/signin and ask for a link. No ema
 | `make lint` | ruff + eslint |
 | `make typecheck` | mypy (strict) + tsc |
 | `make content-check` | validate `content/` |
+| `make types` | regenerate `packages/types` from the API's OpenAPI spec (commit the result) |
+| `make build` | production build of the web app |
 | `make db-up` / `make db-down` | start / stop Postgres |
 | `make e2e` | Playwright + axe (not part of `make test`, D-006) |
-| `make ci` | full local CI: lint → typecheck → test → content-check → e2e |
+| `make ci` | full local CI: lint → typecheck → types-check → test → content-check → e2e |
+
+The Makefile is the single entry point. JS tasks run through Turborepo inside a pnpm workspace
+(`apps/web` + `packages/*`; Python stays outside pnpm, D-014); the root `package.json` scripts
+(`pnpm dev`, `pnpm dev:web`, `pnpm dev:api`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`,
+`pnpm types`) only call the make targets.
 
 CI (GitHub Actions) runs the same granular targets (`lint-api`, `typecheck-api`, `test-api`, `lint-web`,
-`typecheck-web`, `test-web`, `content-check`, `e2e`). Git hooks in `.githooks/` (enabled with
+`typecheck-web`, `test-web`, `types-check`, `content-check`, `e2e`). Git hooks in `.githooks/` (enabled with
 `git config core.hooksPath .githooks`): pre-commit lints the changed app, pre-push runs `make ci`.
 See `docs/WORKFLOW.md`.
 
