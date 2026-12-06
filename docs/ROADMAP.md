@@ -29,7 +29,7 @@ A0 → A1 → P2.1 → P2.2 → A2 → A3 → A4 → P2.3–P2.4 → A5 → P2.5
 
 | ID | Milestone | Needs | Status |
 |---|---|---|---|
-| A0 | Audit + architecture docs (no code) | P1.7 | Verified (local) |
+| A0 | Audit + architecture docs (no code) | P1.7 | Verified |
 | A1 | Monorepo foundation (pnpm workspace, turbo, packages/tsconfig, eslint-config, types from OpenAPI with staleness check, api-client; web switched, no behaviour change) | A0 | Not started |
 | A2 | RBAC + audit + suspension (migration 0003; identity module move first) | A1, P1.7 | Not started |
 | A3 | Admin app shell (:3001, staff-only login, Overview with real metrics) | A2, D-012 | Not started |
@@ -200,3 +200,6 @@ AC: inventory of the repo vs the engineering prompt; a gap list; `docs/architect
   - Addendum v2.1 applied the same day (docs only): student sections and routes, per-section flags, mobile bar,
     shared item/attempt model and bank engine recorded as D-013; L0–L4 inserted after A6 with dependencies; A8 split
     (local disk now, S3 after the hosting decision); a0-audit questions 2 and 4 resolved, new notes in a0-audit §6.
+  - **Verified (hosted):** GitHub Actions run 47654549703 (A0, commit 811d0f0) and run 47655698035 (addendum, commit
+    72a7fd4) are green, all four jobs: https://github.com/khabibro/hantopik/actions/runs/47654549703,
+    https://github.com/khabibro/hantopik/actions/runs/47655698035
