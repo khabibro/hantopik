@@ -25,6 +25,10 @@ Feature flags live in the flag table; scores_numeric seeded false in 0001.
 Web flags default in lib/flags.ts until GET /me (P1.7); practice_enabled=false.
 Practice is hidden from the nav while the flag is off; `/practice` stays reachable and shows "Coming soon".
 
+## D-006 · What `make test` runs (2026-12-06)
+`make test` = API unit + Postgres integration (pytest) + vitest; it depends on `db-up`.
+Playwright stays separate in `make e2e`. `make ci` runs both, and CI runs the same granular targets.
+
 ## Pending (needs the founder)
 - Hosting for staging (blocks P1.5).
 - Magic-link email provider (blocks P1.7 in staging).
