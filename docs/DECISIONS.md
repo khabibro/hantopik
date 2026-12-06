@@ -87,6 +87,18 @@ student and admin apps would share `ht_access`/`ht_refresh`. Proposal: admin coo
 `ht_admin_refresh`; access tokens carry `aud=web` or `aud=admin` and each app's cookie is only accepted
 for its audience; staff refresh families end 8 h after sign-in. Details: `docs/architecture/security.md`.
 
+## D-013 · Student sections and Lab milestones (2026-12-06)
+Founder addendum v2.1 to the engineering prompt. Student navigation: Today (`/today`), Writing Lab
+(`/writing`; `/write` redirects), Listening Lab (`/listening`), Reading Lab (`/reading`), Mock Exams
+(`/mock`), Knowledge Banks (`/banks/{writing,listening,reading}`), Library, Progress; Settings in the
+account menu. Practice is replaced by Listening Lab and Reading Lab: `/practice` and `practice_enabled`
+are retired in L0 (supersedes the Practice parts of D-005 and D-010). New flags `listening_enabled`,
+`reading_enabled`, `mock_enabled`, `banks_enabled`, each off until its milestone is Verified. Mobile bottom
+bar: Today, Writing, Listening, Reading, More (Mock, Banks, Library, Progress). One item + attempt/answer
+model for listening and reading; one bank engine with three views. Milestones L0–L4 inserted after A6;
+Reading Lab before Listening Lab (no audio storage needed). This closes D-003's open item (listening,
+reading, mock and bank milestones are now on the roadmap).
+
 ## Pending (needs the founder)
 - Hosting for staging (blocks P1.5).
 - Magic-link email provider (blocks sign-in in staging; P1.7 works locally and in CI via the dev outbox).

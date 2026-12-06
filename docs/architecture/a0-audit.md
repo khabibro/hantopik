@@ -1,6 +1,7 @@
 # A0 audit: repo vs the Master Engineering Prompt v2 (2026-12-06)
 
 Point-in-time report, taken at `main` = `162d9c4` (P1.7 merged, hosted CI run 47653014031 green).
+Updated the same day for addendum v2.1 (student sections and L-milestones, D-013).
 When the gaps below are closed, move this file to `docs/archive/`.
 
 Sources compared: `docs/DECISIONS.md` (D-001 to D-010), `docs/ROADMAP.md`, `docs/WORKFLOW.md`,
@@ -58,7 +59,7 @@ Legend: ✅ in place · 🟡 partly · ❌ missing · ⚠️ conflict (see secti
 | 6 | Separate admin cookies; staff session 8 h absolute | ❌ ⚠️ | A3. See section 4, item 1: ports do not isolate cookies. |
 | 6 | `make grant-super-admin EMAIL=` | ❌ | A2. |
 | 7 | Admin modules 1 to 13 | ❌ | A3 to A10. |
-| 8 | Student features beyond auth/onboarding | ❌ | P2.x and later; `features/` folder convention from A1. |
+| 8 | Student sections (addendum v2.1, D-013): Today, Writing Lab, Listening Lab, Reading Lab, Mock Exams, Knowledge Banks, Library, Progress; Settings in the account menu | ❌ | Shell today has Today, Write, Library, Practice (hidden), Progress. Navigation in L0; sections in P2.x and L1–L4. `features/` folder convention from A1. |
 | 9 | Security headers on both apps | ❌ | A1 (web), A3 (admin). |
 | 9 | Strict CORS allow-list | 🟡 | Origins are a list; methods and headers are `*`. Tighten in A1 (the browser is same-origin now, so CORS is barely used). |
 | 9 | Rate limits in Postgres | 🟡 | Sign-in only. Evaluation (P2.4), uploads (A8). |
@@ -82,7 +83,9 @@ Legend: ✅ in place · 🟡 partly · ❌ missing · ⚠️ conflict (see secti
    - Move the existing auth code into `app/modules/identity/` first, with tests unchanged.
    - Roles, permissions, `require_permission`, audit trigger, suspension, grant-super-admin CLI, authorisation matrix test, request id + JSON logs.
 4. **A3 Admin shell**: admin cookies and session cap (needs the decision in section 4, item 1), `make admin`, CI job, axe at 1280 and 1024.
-5. **A4 to A10** as listed in the roadmap.
+5. **A4 to A6** as listed in the roadmap.
+6. **L0 Lab navigation**: rename Write → Writing Lab (`/write` redirects to `/writing`); Listening Lab and Reading Lab replace Practice; Mock Exams, Knowledge Banks; flags `listening_enabled`, `reading_enabled`, `mock_enabled`, `banks_enabled` seeded off; mobile bar Today / Writing / Listening / Reading / More (More: Mock, Banks, Library, Progress); Settings in the account menu. Retire `practice_enabled` and `/practice`.
+7. **L1 → L2 → A8 → L3 → A9 → L4 → A7 → A10** as listed in the roadmap.
 
 ## 4. Conflicts and questions that need you
 
@@ -90,9 +93,9 @@ Legend: ✅ in place · 🟡 partly · ❌ missing · ⚠️ conflict (see secti
    - Admin cookies get their own names (`ht_admin_access`, `ht_admin_refresh`). That keeps local dev working and makes the two sessions distinct on the API side too.
    - The access token gets an audience claim (`aud=web` / `aud=admin`). The API accepts only the matching cookie per app and refuses learner tokens on admin routes.
    - Staff refresh families carry a start time (new column `session_started_at`, or `min(created_at)` of the family). Refresh is refused 8 h after it.
-2. **What "Practice" means.** P1.3 shipped Practice as "short drills on the structures you are learning" (flag `practice_enabled`, off). Prompt section 8 uses `practice` for the listening/reading evidence/trap loop. Proposal: rename the hidden destination when listening/reading arrive, and record it in a decision entry then. No change now, since the page is hidden.
+2. ~~What "Practice" means.~~ **Resolved by addendum v2.1 (D-013):** Practice is replaced by Listening Lab and Reading Lab in L0; `/practice` and `practice_enabled` are retired there. The API module that holds the shared listening/reading attempt model keeps the working name `practice/` (prompt section 5) unless you prefer `labs/`.
 3. **Domain-module layout.** D-001 fixes the stack but not the folder layout, so moving to `app/modules/*` needs no new decision. It does change every import path. Proposal: one `identity` move at the start of A2, behaviour unchanged.
-4. **`practice_enabled` in the flag table.** The prompt lists it among DB flags. It is not seeded (D-010 notes it defaults off in the web app). Seed it in migration 0003 or leave it as a web default? Either works; A2 will seed it unless you say otherwise.
+4. ~~`practice_enabled` in the flag table.~~ **Resolved by D-013:** A2 does not seed it. L0 seeds `listening_enabled`, `reading_enabled`, `mock_enabled`, `banks_enabled` (all `false`) and removes `practice_enabled` from the web defaults.
 5. **Permission list gaps.** Section 6 mentions `essays.read` and support handling export/deletion, but the example permission list has no `essays.read` or privacy-request permission. A2 will add `essays.read` and `privacy.requests.handle` unless you name them differently.
 6. **docs layout wording.** Section 2 lists `docs/security/` while section 9 puts `security.md` under `docs/architecture/`. A0 follows section 9 (the A0 AC). `docs/security/` can hold incident and threat-model material later.
 7. **Audit "append-only in the database".** A trigger blocks `UPDATE`/`DELETE` for roles that obey triggers. The table owner (the app's DB role today) can disable triggers, and `TRUNCATE` bypasses row triggers. Proposal for A2: a `BEFORE TRUNCATE` statement trigger as well, and, once hosting exists, a separate migration role that owns the tables and an app role that only has `INSERT, SELECT` on `audit_log`.
@@ -102,3 +105,20 @@ Legend: ✅ in place · 🟡 partly · ❌ missing · ⚠️ conflict (see secti
 - **MASTER_PLAN** (J.1 schema, K export/deletion, H.4 caps, API-04) and the **HanTopik Build Playbook** (full roadmap, P2.x acceptance criteria) are referenced everywhere but are not in the repo. P2.1 needs the playbook text. Please add them under `docs/` (or say where they live).
 - **Mahallify**: `github.com/khabibro/Mahallify` is not publicly readable from here (404), so the boundaries table and admin structure follow the description in the prompt, not the source.
 - Hosting, storage and email provider (P1.5) remain open; A8 and staging sign-in depend on them.
+
+## 6. Notes on addendum v2.1 (L-milestones)
+
+- **One item model, two milestones.** L1 creates reading items (from `content/` YAML via P2.1) and the shared
+  attempt/answer model before A9 builds the admin question bank. L1 therefore defines the item and attempt
+  tables for *all* sections (`section`, `item_type`), and A9 extends them (bulk import/export, mock snapshots,
+  statistics) rather than creating a second model.
+- **Writing bank input.** L2's Writing bank is fed by resolved writing issues, which exist only after P2.5
+  (feedback + rewrite); Today's due reviews need P2.6. L2 depends on both.
+- **Draft items.** L1 and L3 ship 10 draft original items each. Drafts are never served when
+  `APP_ENV=production`, and the sections stay behind their flags until verified, so this is consistent.
+- **Original audio for L3** has to be produced (recorded or commissioned) with a `rights_class`; that is
+  an input from you before L3.
+- **A8 is no longer fully blocked:** local-disk storage comes first; only the S3-compatible backend waits for
+  the hosting decision.
+- **Mobile bar of five** (Today, Writing, Listening, Reading, More): with the 44 px target rule from P1.3,
+  five items fit at 360 px (72 px each). The P1.3 shell tests that expect four links change in L0.

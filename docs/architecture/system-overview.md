@@ -16,6 +16,28 @@ Launch scope: writing, listening, reading, mock exams, and three knowledge banks
 reading) that share one bank engine with spaced review timed back from the exam date (D-003).
 Out of scope: vocabulary cards, a generic materials CMS, gamification.
 
+## Student sections (addendum v2.1, D-013)
+
+| Section | Route | Loop | Flag | Milestone |
+|---|---|---|---|---|
+| Today | `/today` | Bands vs target, top-3 blockers, 2–4 tasks, trend line; due bank reviews | — | P2.6, L2 |
+| Writing Lab | `/writing` (`/write` redirects) | Q51–54 workspace → feedback → linked lesson → mandatory rewrite → unseen transfer test | — | P2.3–P2.7, L0 |
+| Listening Lab | `/listening` | attempt → check → find the evidence in the transcript → analyse the trap → save to bank → retest | `listening_enabled` | L3 |
+| Reading Lab | `/reading` | attempt → check → highlight the evidence in the passage → analyse the trap → save to bank → retest | `reading_enabled` | L1 |
+| Mock Exams | `/mock` | Full TOPIK II PBT: Session 1 Listening (60 min, 50 Q) → Writing (50 min, 4 Q); Session 2 Reading (70 min, 50 Q); timed, autosaved, scored, reviewed | `mock_enabled` | L4 |
+| Knowledge Banks | `/banks/writing`, `/banks/listening`, `/banks/reading` | Saved errors, traps and structures; spaced review timed back from the exam date | `banks_enabled` | L2 |
+| Library | `/library` | Lessons and writing structures | — | P2.5 |
+| Progress | `/progress` | Band movement, error-drop by category, accuracy by trap type, mock history | — | P2.6+ |
+| Settings | account menu → `/settings` | Profile, consents, export, delete | — | later (MASTER_PLAN K) |
+
+Navigation: desktop rail lists every enabled section; the mobile bottom bar shows Today, Writing,
+Listening, Reading and More (More holds Mock, Banks, Library, Progress). Flags stay off until the
+section's milestone is Verified.
+
+Shared engines, never copied per section:
+- **One item + attempt/answer model** for listening and reading (and the mock's objective sections).
+- **One bank engine** (entry, source, review schedule, review result) with three views.
+
 ## Components
 
 ```
@@ -41,7 +63,7 @@ Out of scope: vocabulary cards, a generic materials CMS, gamification.
 
 | Component | Now | Target |
 |---|---|---|
-| `apps/web` | Sign-in, onboarding, shell with placeholder pages | Feature folders for today, write, practice, mock, banks, library, progress, settings (P2.x+) |
+| `apps/web` | Sign-in, onboarding, shell with placeholder pages | The student sections below, one feature folder each (P2.x, L0–L4) |
 | `apps/admin` | — | Staff dashboard (A3 to A10), see `admin.md` |
 | `apps/api` | Health, auth, `/me`, consents, dev outbox | Domain modules, see `backend-modules.md` |
 | Worker | — | Same codebase as the API, polls the `job` table with `FOR UPDATE SKIP LOCKED` (P2.3) |

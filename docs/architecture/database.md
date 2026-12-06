@@ -34,16 +34,21 @@ MASTER_PLAN J.1 where it covers the table, and recorded here when merged.
 
 | Milestone | Migration | Change |
 |---|---|---|
-| A2 | 0003 | Widen `ck_app_user_role` to `learner, support, reviewer, content_manager, admin, super_admin` (drop and re-create the check; existing values stay valid, no data rewrite). Add `app_user.suspended_at`, `app_user.suspended_reason`. New `audit_log` (bigserial, actor, action, entity_type, entity_id, before/after summary jsonb, request_id, created_at) with a trigger that rejects `UPDATE`/`DELETE` and a statement trigger that rejects `TRUNCATE`. Possibly seed `practice_enabled = false` (see a0-audit §4.4). |
+| A2 | 0003 | Widen `ck_app_user_role` to `learner, support, reviewer, content_manager, admin, super_admin` (drop and re-create the check; existing values stay valid, no data rewrite). Add `app_user.suspended_at`, `app_user.suspended_reason`. New `audit_log` (bigserial, actor, action, entity_type, entity_id, before/after summary jsonb, request_id, created_at) with a trigger that rejects `UPDATE`/`DELETE` and a statement trigger that rejects `TRUNCATE`. (`practice_enabled` is not seeded; see D-013.) |
 | A3 | 0004 (if needed) | Staff session cap: `refresh_token.session_started_at` (or derive from the family's first row), audience per token family (`web`/`admin`). Settings table for registration cap, maintenance mode, daily limits, AI budget. Pending D-012. |
 | P2.1 | | `content_doc` (id, version, rights_class, review status/by, body), immutable versions, `error_map`. Exact shape from the playbook. |
 | P2.3 | | `job` (status, kind, payload, attempts, run_after, locked_at…) used with `FOR UPDATE SKIP LOCKED`; writing drafts/submissions. |
 | P2.4 | | Evaluation results, issues, `ai_call_log` (metadata only, never essay text), evaluation rate-limit counters. |
 | P2.5–P2.7 | | Rewrites, transfer tests, learner state. |
 | A6 | | Review labels (per issue: correct / incorrect / partial + sub_category) feeding `eval/`. |
+| L0 | | Seed flags `listening_enabled`, `reading_enabled`, `mock_enabled`, `banks_enabled` = `false` (D-013). |
+| L1 | | The ONE `item` model for every section (`section`, `item_type`, options, answer, explanation, evidence span, trap type, level, difficulty) loaded from content YAML, and the ONE `attempt` / `answer` model (with evidence selection and trap analysis). |
+| L2 | | Bank engine: `bank_entry` (user, bank: writing/listening/reading, source type + id), review schedule (due dates counted back from `learner_profile.exam_date`), `bank_review` results. |
 | A8 | | `media_object` (object key, mime, size, duration, rights_class); URLs derived, never stored. |
-| A9 | | One `item` model for every section (`section`, `item_type`), mock definitions and frozen snapshots (item id + version), attempts and answers. |
-| Later | | Banks (shared engine, review schedule), export/deletion requests (MASTER_PLAN K, API-04). |
+| L3 | | Listening items reference `media_object` and carry a transcript; same item/attempt tables as L1. |
+| A9 | | Bulk import/export on the L1 item model; mock definitions and frozen snapshots (item id + version); per-item statistics. |
+| L4 | | Mock attempts: per-session timing, autosave, objective L/R scores, writing estimate; results feed banks and progress. |
+| Later | | Export/deletion requests (MASTER_PLAN K, API-04). |
 
 ## Isolation and access rules
 
