@@ -99,6 +99,24 @@ model for listening and reading; one bank engine with three views. Milestones L0
 Reading Lab before Listening Lab (no audio storage needed). This closes D-003's open item (listening,
 reading, mock and bank milestones are now on the roadmap).
 
+## D-014 · JS workspace, generated API types and the API client (2026-12-06)
+Implements prompt section 4 (milestone A1); extends D-001.
+- One pnpm workspace at the root (`apps/*` except `apps/api`, plus `packages/*`), one `pnpm-lock.yaml` at
+  the root, pnpm pinned by the root `packageManager` (9.15.0). Python stays outside pnpm.
+- Turborepo 2 runs the JS tasks `lint`, `typecheck`, `test` and `build`; local cache only, telemetry off
+  (`TURBO_TELEMETRY_DISABLED=1`, set by the Makefile). Playwright (`make e2e`) runs directly, not through turbo.
+- The Makefile stays the single entry point and keeps its target names; `lint-web`, `typecheck-web` and
+  `test-web` now cover the web app and the packages it uses (`turbo --filter=hantopik-web...`). Root
+  `package.json` scripts only call make targets.
+- Internal packages ship TypeScript source with no build step; the consuming app compiles them
+  (`transpilePackages` in Next, Vite in vitest).
+- `packages/types` is generated with openapi-typescript from the spec exported under `APP_ENV=test`
+  (`apps/api/scripts/export_openapi.py`, no database). `openapi.json` and `src/openapi.ts` are both
+  committed. `make types-check` (CI job `types`, `make ci` stage `types`) fails when they are stale.
+- `packages/api-client` is the browser client for every app: CSRF header, one single-flight refresh on
+  401 (never for `/auth/*`), error-shape parsing, typed from `packages/types`. It knows no cookie names, so the
+  web middleware's server-to-server `/me` + refresh with cookie forwarding (D-010) stays a plain `fetch`.
+
 ## Pending (needs the founder)
 - Hosting for staging (blocks P1.5).
 - Magic-link email provider (blocks sign-in in staging; P1.7 works locally and in CI via the dev outbox).

@@ -15,6 +15,7 @@ __pycache__/
 # node
 node_modules/
 .next/
+.turbo/
 out/
 coverage/
 playwright-report/

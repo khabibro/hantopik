@@ -56,21 +56,19 @@ jobs:
         run: make test-api
 
   web:
-    name: web (lint, typecheck, vitest)
+    name: web + packages (lint, typecheck, vitest)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # pnpm version from the root package.json (packageManager); one lockfile for the workspace.
       - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: apps/web/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: apps/web/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
       - name: pnpm install --frozen-lockfile
-        working-directory: apps/web
         run: pnpm install --frozen-lockfile
       - name: lint-web
         run: make lint-web
@@ -78,6 +76,34 @@ jobs:
         run: make typecheck-web
       - name: test-web
         run: make test-web
+
+  types:
+    name: types (packages/types not stale)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Regenerates packages/types from the API's OpenAPI spec (APP_ENV=test, no database) and fails
+    # if the committed files differ: run `make types` and commit the result.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: uv sync --locked
+        working-directory: apps/api
+        run: uv sync --locked
+      # pnpm version from the root package.json (packageManager); one lockfile for the workspace.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
+      - name: types-check
+        run: make types-check
 
   content:
     name: content-check
@@ -122,16 +148,14 @@ jobs:
       - name: uv sync --locked
         working-directory: apps/api
         run: uv sync --locked
+      # pnpm version from the root package.json (packageManager); one lockfile for the workspace.
       - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: apps/web/package.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: apps/web/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
       - name: pnpm install --frozen-lockfile
-        working-directory: apps/web
         run: pnpm install --frozen-lockfile
       - name: Install Chromium with system deps
         working-directory: apps/web
