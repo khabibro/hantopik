@@ -1,5 +1,7 @@
 # HanTopik
 
+[![CI](https://github.com/khabibro/hantopik/actions/workflows/ci.yml/badge.svg)](https://github.com/khabibro/hantopik/actions/workflows/ci.yml)
+
 TOPIK II score-improvement platform. The core learning loop:
 **diagnose → link the error to a verified lesson or structure → mandatory rewrite → unseen transfer test → update the plan.**
 
@@ -45,6 +47,13 @@ Then open:
 | `make typecheck` | mypy (strict) + tsc |
 | `make content-check` | validate `content/` |
 | `make db-up` / `make db-down` | start / stop Postgres |
+| `make e2e` | Playwright + axe (not part of `make test`, D-006) |
+| `make ci` | full local CI: lint → typecheck → test → content-check → e2e |
+
+CI (GitHub Actions) runs the same granular targets (`lint-api`, `typecheck-api`, `test-api`, `lint-web`,
+`typecheck-web`, `test-web`, `content-check`, `e2e`). Git hooks in `.githooks/` (enabled with
+`git config core.hooksPath .githooks`): pre-commit lints the changed app, pre-push runs `make ci`.
+See `docs/WORKFLOW.md`.
 
 ## Rules that do not change without a decision entry
 
