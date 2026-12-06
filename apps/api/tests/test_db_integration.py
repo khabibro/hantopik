@@ -16,7 +16,9 @@ from app.main import app
 pytestmark = pytest.mark.integration
 
 API_DIR = Path(__file__).resolve().parents[1]
-TABLES = {"app_user", "event", "flag"}
+TABLES_0001 = {"app_user", "event", "flag"}
+TABLES_0002 = {"learner_profile", "consent", "magic_link", "refresh_token", "dev_outbox"}
+TABLES = TABLES_0001 | TABLES_0002
 
 
 def _alembic() -> Config:
@@ -50,6 +52,66 @@ def test_upgrade_health_downgrade_upgrade(migrated: Engine) -> None:
 
     command.upgrade(_alembic(), "head")
     assert _tables(migrated) == TABLES
+
+
+def test_0002_downgrade_drops_only_its_tables(migrated: Engine) -> None:
+    command.downgrade(_alembic(), "0001")
+    assert _tables(migrated) == TABLES_0001
+    command.upgrade(_alembic(), "head")
+    assert _tables(migrated) == TABLES
+    with migrated.connect() as conn:
+        assert conn.execute(text("select version_num from alembic_version")).scalar() == "0002"
+
+
+def test_0002_constraints(migrated: Engine) -> None:
+    with migrated.connect() as conn:
+        uid = uuid.uuid4()
+        conn.execute(
+            text(
+                "insert into app_user (id, auth_sub, email) values (:i, 'sub-p', 'p@example.com')"
+            ),
+            {"i": uid},
+        )
+        conn.execute(text("insert into learner_profile (user_id) values (:i)"), {"i": uid})
+        row = conn.execute(
+            text("select exam_format, ui_language from learner_profile where user_id = :i"),
+            {"i": uid},
+        ).one()
+        assert tuple(row) == ("TOPIK_II_PBT", "en")
+        for sql, name in (
+            (
+                "update learner_profile set exam_format = 'TOPIK_I'",
+                "ck_learner_profile_exam_format",
+            ),
+            (
+                "update learner_profile set target_writing = 101",
+                "ck_learner_profile_target_writing",
+            ),
+            (
+                "update learner_profile set minutes_per_day = 9",
+                "ck_learner_profile_minutes_per_day",
+            ),
+            (
+                "insert into consent (id, user_id, kind, version, granted) "
+                "values (gen_random_uuid(), :i, 'everything', 'v', true)",
+                "ck_consent_kind",
+            ),
+        ):
+            with pytest.raises(IntegrityError, match=name), conn.begin_nested():
+                conn.execute(text(sql), {"i": uid})
+        # Deleting the user cascades to profile and consent.
+        conn.execute(
+            text(
+                "insert into consent (id, user_id, kind, version, granted) "
+                "values (gen_random_uuid(), :i, 'terms', 'v', true)"
+            ),
+            {"i": uid},
+        )
+        conn.execute(text("delete from app_user where id = :i"), {"i": uid})
+        for table in ("learner_profile", "consent"):
+            n = conn.execute(text(f"select count(*) from {table} where user_id = :i"), {"i": uid})  # noqa: S608
+            assert n.scalar() == 0
+        conn.rollback()
 
 
 def test_models_match_migration(migrated: Engine) -> None:
