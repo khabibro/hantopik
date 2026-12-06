@@ -24,4 +24,4 @@ pids+=($!)
 
 echo "API  -> http://localhost:${API_PORT}/api/v1/health"
 echo "Web  -> http://localhost:${WEB_PORT}"
-wait -n
+while kill -0 "${pids[0]}" 2>/dev/null && kill -0 "${pids[1]}" 2>/dev/null; do sleep 1; done
