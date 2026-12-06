@@ -34,9 +34,9 @@ app/
     analytics/ read-only aggregations for admin        A3 (Overview), A10
     admin/     facade over the admin services           A3 onwards
     media/     storage interface + listening audio      A8
-    practice/  listening and reading attempts, evidence, traps   A9 / later P-milestones
-    mocks/     definitions, frozen snapshots, attempts, scoring   A9 / later
-    banks/     shared bank engine, spaced review        later P-milestone
+    practice/  ONE item + attempt/answer model for listening and reading: evidence, traps   L1 (reading), L3 (listening), A9 (admin)
+    mocks/     definitions, frozen snapshots, attempts, timing, scoring                    A9 (builder), L4 (student)
+    banks/     ONE bank engine: entry, source, review schedule, review result; 3 views       L2
 ```
 
 Mapping of today's code into `identity/`:
@@ -49,6 +49,13 @@ Mapping of today's code into `identity/`:
 | `auth/deps.py` (`current_user`, `require_consents`) | `core/security.py` (shared guards) re-exported from `identity` |
 | `db/models/{identity,learner,auth}.py` | `modules/identity/models.py` |
 | `api/v1/dev.py` | `modules/identity/dev_router.py` (still mounted only in local/test) |
+
+`practice/` is the working name from the engineering prompt; it no longer matches a student section
+(Practice is retired in L0, D-013). Rename to `labs/` only with your approval. Listening and reading are
+two *views* over the same models, never two copies: an item has `section` (`listening`, `reading`, and
+later `writing` for the shared question bank) and `item_type`; listening adds a media reference and a
+transcript, reading a passage. `banks/` is fed by other modules through its service (resolved writing
+issues from `writing/`, saved traps from `practice/`, mock results from `mocks/`).
 
 ## Inside a module
 

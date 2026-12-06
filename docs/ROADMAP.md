@@ -22,10 +22,10 @@ Statuses: Not started · Ready · In progress · In review · Verified · Blocke
 | P2.6 | Transfer test, learning state, minimal Today/Progress | P2.5 | Not started |
 | P2.7 | Q53 slice (chart, figures, number check) | P2.6 | Not started |
 
-### Admin and platform milestones (Master Engineering Prompt v2)
+### Admin, platform and Lab milestones (Master Engineering Prompt v2 + addendum v2.1, D-013)
 
 Interleaved with P2.x; the writing loop stays on the critical path. Build order:
-A0 → A1 → P2.1 → P2.2 → A2 → A3 → A4 → P2.3–P2.4 → A5 → P2.5–P2.7 → A6 → A7 → A8 → A9 → A10.
+A0 → A1 → P2.1 → P2.2 → A2 → A3 → A4 → P2.3–P2.4 → A5 → P2.5–P2.7 → A6 → L0 → L1 → L2 → A8 → L3 → A9 → L4 → A7 → A10.
 
 | ID | Milestone | Needs | Status |
 |---|---|---|---|
@@ -36,10 +36,15 @@ A0 → A1 → P2.1 → P2.2 → A2 → A3 → A4 → P2.3–P2.4 → A5 → P2.5
 | A4 | Admin users module (list/detail, suspend, role change, audited) | A3 | Not started |
 | A5 | Admin content browser, Stage A (read-only, versions/diff, identical preview) | A3, P2.1 | Not started |
 | A6 | Reviews + AI ops (review labels to eval/, ai_call_log viewer, budget pause) | A3, P2.4 | Not started |
+| L0 | Lab navigation: all sections in the shell, each flagged; `/write` → `/writing`; mobile bar with More; axe clean at 360/1280 | A1 | Not started |
+| L1 | Reading Lab v0: shared item + attempt model, full loop incl. evidence highlight and trap analysis, 10 draft original items from content YAML, e2e | L0, P2.1 | Not started |
+| L2 | Knowledge Banks engine: one engine, Writing bank from resolved writing issues, Reading bank from L1, spaced review back from exam_date, due reviews on Today | L1, P2.5, P2.6 | Not started |
+| A8 | Media storage + listening admin: local disk first, S3-compatible after the hosting decision; upload validation tests | A3 (S3 part: storage decision, P1.5) | Not started (S3 part blocked) |
+| L3 | Listening Lab v0: same attempt model + audio player and transcript evidence, Listening bank, 10 draft original items with original audio, e2e | L2, A8 | Not started |
+| A9 | Question bank + mock builder (admin): the L1 item model, bulk import/export, frozen mock snapshots, per-item stats | A5, L1, A8 | Not started |
+| L4 | Mock Exams (student): PBT timing (L 60 min/50 Q → W 50 min/4 Q; R 70 min/50 Q), autosave, objective L/R scoring, writing labelled as an estimate, results feed banks and Progress | A9, L3, P2.4 | Not started |
 | A7 | Content authoring, Stage B | A5, **D-011 approved** | Blocked (D-011) |
-| A8 | Media storage + listening admin | A3, storage decision (P1.5) | Blocked (storage not chosen) |
-| A9 | Reading/listening question bank + mock builder (one item model, frozen snapshots) | A5, A8 | Not started |
-| A10 | Analytics (date-filtered, real queries, fixture-tested charts) | A3, P2.x data | Not started |
+| A10 | Analytics (date-filtered, real queries, fixture-tested charts) | A3, P2.x and L data | Not started |
 
 A milestone is **Verified** only when its acceptance criteria were run and the evidence is recorded below.
 
@@ -192,3 +197,6 @@ AC: inventory of the repo vs the engineering prompt; a gap list; `docs/architect
     `MASTER_PLAN.md`/`TASKS.md` replaced). Every repo path the new docs reference exists, except those they
     describe as missing or planned.
   - `make ci` exit 0 (42 s): lint, typecheck, pytest 56, vitest 31, Playwright 49 incl. axe, content-check.
+  - Addendum v2.1 applied the same day (docs only): student sections and routes, per-section flags, mobile bar,
+    shared item/attempt model and bank engine recorded as D-013; L0–L4 inserted after A6 with dependencies; A8 split
+    (local disk now, S3 after the hosting decision); a0-audit questions 2 and 4 resolved, new notes in a0-audit §6.

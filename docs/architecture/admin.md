@@ -65,10 +65,10 @@ Permissions (code-defined in `modules/rbac/permissions.py`, A2): `users.read`, `
 | 2 | Users: search, filter, sort, paginate; detail; suspend/reactivate; role change; export/deletion requests | A4 | A3 |
 | 3 | Content (writing): Stage A read-only browser, preview identical to the student render, versions and diff, content-check status | A5 | P2.1, A3 |
 | 3b | Content authoring (Stage B) | A7 | **D-011 approval**, A5 |
-| 4 | Listening: items, options, transcript, evidence span, trap type, audio upload | A8 / A9 | Storage decision (P1.5), A3 |
-| 5 | Reading: passages and items with evidence and traps | A9 | A5 |
-| 6 | Question bank: one item model for all sections, bulk import/export | A9 | A5 |
-| 7 | Mock exams: TOPIK II PBT structure (S1 listening 50 q / 60 min + writing 4 q / 50 min; S2 reading 50 q / 70 min), frozen snapshots, per-item stats | A9 | A9 item model |
+| 4 | Listening: items, options, transcript, evidence span, trap type, audio upload | A8 (upload, local disk first), A9 | A3; S3-compatible backend after the hosting decision |
+| 5 | Reading: passages and items with evidence and traps | A9 (items authored as YAML until then, L1) | A5, L1 |
+| 6 | Question bank: the L1 item model for all sections, bulk import/export | A9 | A5, L1, A8 |
+| 7 | Mock exams: TOPIK II PBT structure (S1 listening 50 q / 60 min + writing 4 q / 50 min; S2 reading 50 q / 70 min), frozen snapshots, per-item stats (student side: L4) | A9 | A9 item model |
 | 8 | Reviews: flagged evaluation reports, per-issue labels feeding eval/ (G2, G3) | A6 | P2.4 |
 | 9 | AI ops: ai_call_log metadata, cost by day and role, error rate, p95 latency, budget cap and pause, daily caps (D-002) | A6 | P2.4 |
 | 10 | Analytics: date-filtered trends, each chart tested against seeded fixtures | A10 | data from P2.x |
