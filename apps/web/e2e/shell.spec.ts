@@ -1,6 +1,12 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { NAV_LABELS, SHELL_PAGES, WIDTHS } from "./routes";
+import { signIn } from "./support";
+
+// The shell needs a signed-in, onboarded user (P1.7).
+test.beforeEach(async ({ page }) => {
+  await signIn(page);
+});
 
 const SCREENSHOTS = path.join(__dirname, "screenshots");
 

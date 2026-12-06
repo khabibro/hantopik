@@ -1,5 +1,6 @@
 /**
- * Web feature flags (D-005). Until GET /me arrives in P1.7, the shell uses DEFAULT_FLAGS.
+ * Web feature flags. DEFAULT_FLAGS are the fallback; the shell overlays the DB flags from GET /me
+ * (lib/me.ts flagsFromMe, D-010).
  */
 export type Flags = {
   practice_enabled: boolean;

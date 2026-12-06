@@ -11,8 +11,10 @@ WEB_DIR := apps/web
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-.env:
+.env: ## Create .env from .env.example with a fresh random JWT_SECRET
 	cp .env.example .env
+	python3 -c "import pathlib, re, secrets; p = pathlib.Path('.env'); \
+		p.write_text(re.sub(r'(?m)^JWT_SECRET=$$', 'JWT_SECRET=' + secrets.token_urlsafe(48), p.read_text()))"
 
 install: .env ## Install API (uv) and web (pnpm) dependencies
 	cd $(API_DIR) && uv sync --python 3.12
@@ -66,7 +68,7 @@ test: db-up ## API (unit + integration) and web (vitest) tests; Playwright is `m
 	$(MAKE) test-api
 	$(MAKE) test-web
 
-e2e: ## Web e2e + axe (Playwright; installs Chromium if needed)
+e2e: ## Web e2e + axe (Playwright; starts API + web; needs Postgres: make db-up)
 	cd $(WEB_DIR) && pnpm exec playwright install chromium && pnpm e2e
 
 content-check: ## Validate content/ (full checks arrive in P2.1)

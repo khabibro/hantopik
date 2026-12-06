@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
-import { DEFAULT_FLAGS } from "@/lib/flags";
+import { flagsFromMe } from "@/lib/me";
+import { requireMe } from "@/lib/session";
 import { strings } from "@/lib/strings";
 
 const s = strings.pages.practice;
@@ -8,8 +9,8 @@ const s = strings.pages.practice;
 export const metadata: Metadata = { title: s.title };
 
 // Reachable by URL even while hidden from the nav (flag off).
-export default function PracticePage() {
-  const flags = DEFAULT_FLAGS;
+export default async function PracticePage() {
+  const flags = flagsFromMe(await requireMe());
   return (
     <>
       <PageHeader title={s.title} intro={s.intro} />

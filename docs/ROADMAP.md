@@ -10,10 +10,10 @@ Statuses: Not started · Ready · In progress · In review · Verified · Blocke
 | P1.1 | Repo scaffold | — | Verified |
 | P1.2 | API skeleton, DB, migration 0001 | P1.1 | Verified |
 | P1.3 | Web skeleton, tokens, 5-destination shell | P1.1 | Verified |
-| P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Verified (local) |
+| P1.4 | CI (GitHub Actions) | P1.2, P1.3 | Verified |
 | P1.5 | Staging deploy + Sentry | P1.4, P0.1 | Blocked (hosts not chosen) |
 | P1.6 | Landing + waitlist | P1.5 | Not started |
-| P1.7 | Auth, profile, consent, shell | P1.4 | Not started |
+| P1.7 | Auth, profile, consent, shell | P1.4 | Verified (local) |
 | P2.1 | Content pipeline (minimal) | P1.2 | Not started |
 | P2.2 | Rule engine core | P1.2 | Not started |
 | P2.3 | Q54 workspace + submission + worker | P1.7, P2.1, P2.2 | Not started |
@@ -106,4 +106,55 @@ AC1: a deliberate type error fails CI. AC2: a clean branch passes.
     - The first attempt at the API probe was itself blocked by the pre-commit hook (`ruff format` wanted two
       blank lines), confirming pre-commit lints only the changed app; the probe was re-spaced and re-run.
     - (`export` was added to the TS probe so eslint's unused-variable rule would not stop it at pre-commit.)
+  - **Verified (hosted)**: GitHub Actions run 47650247632 (push to `main`, commit e1540df) is green, all four jobs succeeded (api, web, content-check,
+    e2e): https://github.com/khabibro/hantopik/actions/runs/47650247632
+
+### P1.7 — Auth, profile, consent, onboarding shell
+AC1: without `ai_processing_overseas` consent, a consent-gated route returns 403 `consent_required`.
+AC2: user A cannot read user B's profile or consents. AC3: an expired link shows a resend state in the web app.
+- **Verified (local) 2026-12-06** on macOS 27.2.1, branch `m/p1.7-auth`. New dependency: PyJWT 2.15.1 (API).
+  Decisions D-007 (auth in the API), D-008 (rewrite + cookies + CSRF header), D-009 (dev email/outbox),
+  D-010 (web session gate, flags from GET /me).
+  - `make ci` exit 0 — db-up · lint · typecheck · test · content-check · e2e all PASS, 38 s total.
+    pytest **56 passed** (48 integration on `hantopik_test`, 8 unit) · vitest **31 passed** ·
+    Playwright **49 passed** · axe **24 checks, 0 violations of any impact, 0 incomplete**.
+  - Migration 0002: upgrade 0001 → 0002 on the dev DB; `alembic check` = "No new upgrade operations
+    detected" (also asserted in pytest); downgrade to 0001 drops only the five 0002 tables (test); check
+    constraints `ck_learner_profile_*` / `ck_consent_kind` enforced; deleting a user cascades to profile and consent.
+  - **AC1** (`test_ac1_consent_gate`, test-only router using `require_consents(*REQUIRED_FOR_WRITING)`):
+    403 `consent_required` with `details.missing = ["terms", "ai_processing_overseas"]`, then
+    `["ai_processing_overseas"]` after terms, still 403 after `granted=false`, 200 after both granted,
+    403 again after a newer `granted=false`.
+  - **AC2** (`test_ac2_users_are_isolated`, `test_ac2_no_route_takes_a_user_id`): with B's profile and
+    consents stored, A (cookie or Bearer) sees only A's own empty data; `user_id` in the query is ignored and in
+    the body is refused (422); B's rows are unchanged. No `/api/v1` route has a path, query or header
+    parameter naming a user or id.
+  - **AC3** (Playwright `AC3: an expired link…`, vitest `CallbackHandler`): a link expired in the DB shows
+    "This link has expired" with the email prefilled; resending from there sends a fresh link that signs in.
+    A used link shows "This link was already used".
+  - Auth (pytest): happy path creates `app_user` only on verify (`auth_sub = email:<uuid>`); tokens
+    stored only as SHA-256; link TTL 15 min; expired 410 · reused 409 · invalid 400; 6th request in an hour
+    429 (case-insensitive); `age_18_plus=false` 422 `age_required`; known and unknown emails get the same
+    202 body; `signin_requested`/`signin_verified` events carry no email. JWT missing / bad signature /
+    expired / garbage / `alg=none` / non-Bearer all 401. Refresh rotates within the family; replaying a
+    rotated token → 401 `refresh_reused` and every token in the family is revoked; logout revokes and clears
+    cookies. Cookie PUT without `X-Requested-With` → 403 `csrf`. Dev outbox 404 when `APP_ENV` is
+    staging or production (and sign-in there is 503 `email_unavailable`, nothing logged). `JWT_SECRET`
+    missing → refuses to start (local/staging/production), < 32 bytes rejected.
+  - J1 (Playwright): /signin → "Check your email" → link from the dev outbox → /start/profile (range error
+    shown and focused, then saved) → /start/consent (DRAFT banner, research OFF by default, required items
+    enforced) → /today; GET /me shows the profile and consents `draft-1` (research `granted=false`); account
+    menu shows the email; Sign out → /signin and /today redirects again. Also: unauthenticated /today,
+    /write, /start/* → `/signin?next=…`; a forged `ht_access` cookie is rejected; `next` survives sign-in and
+    onboarding; the shell sends users without a profile/consents to onboarding; a missing access cookie is
+    refreshed silently (new `ht_access`, rotated `ht_refresh`, both httpOnly); 429 shows the wait message.
+  - axe at 360 and 1280: /signin (form, field errors, "Check your email"), /start/profile, /start/consent,
+    /auth/callback (invalid link), the four shell pages, /practice and /. No horizontal scroll on any of them
+    at 360 px; screenshots reviewed.
+  - Manual smoke with the real `.env` (APP_ENV=local): migrate, API starts, magic link → 202, link printed in the
+    API log and in the outbox, verify → 200 with `ht_access`/`ht_refresh` httpOnly, SameSite=Lax, no `Secure`.
+  - Fixes during verification: the 422 handler returned `exc.errors()` raw (a `ValueError` in `ctx` could not
+    be serialised, and `input` echoed the request), so it now returns type/loc/msg only. Settings errors no longer echo
+    their input (could include secrets). Tests that set cookies with `domain="testserver"` were not sending them
+    (the jar uses `testserver.local`); they now send an explicit Cookie header and assert the error code.
   - Hosted run: check https://github.com/khabibro/hantopik/actions after push.
