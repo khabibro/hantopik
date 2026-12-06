@@ -1,0 +1,60 @@
+# HanTopik
+
+TOPIK II score-improvement platform. The core learning loop:
+**diagnose → link the error to a verified lesson or structure → mandatory rewrite → unseen transfer test → update the plan.**
+
+## Layout
+
+```
+apps/api     FastAPI modular monolith (Python 3.12, SQLAlchemy 2, Alembic, Pydantic v2, pytest)
+apps/web     Next.js App Router (TypeScript, Tailwind, vitest)
+content/     Lessons, structures, items, taxonomy as YAML + JSON Schema (reviewed by PR)
+eval/        Evaluation fixtures and gold sets
+docs/        DECISIONS.md, ROADMAP.md, MASTER_PLAN.md, TASKS.md
+scripts/     dev runner, content check
+```
+
+## Requirements
+
+- Docker (for Postgres 16)
+- [uv](https://docs.astral.sh/uv/) (installs Python 3.12 if missing)
+- Node 20+ and pnpm 9 (`corepack enable`)
+- GNU make
+
+## Setup (fresh clone, about 5 minutes)
+
+```bash
+git clone https://github.com/khabibro/hantopik.git
+cd hantopik
+make dev        # creates .env, installs deps, starts Postgres, runs API + web
+```
+
+Then open:
+
+- API health: http://localhost:8000/api/v1/health → `{"status":"ok", ...}`
+- API docs: http://localhost:8000/api/docs
+- Web: http://localhost:3000
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `make dev` | Postgres + API (:8000) + web (:3000) |
+| `make test` | pytest + vitest |
+| `make lint` | ruff + eslint |
+| `make typecheck` | mypy (strict) + tsc |
+| `make content-check` | validate `content/` |
+| `make db-up` / `make db-down` | start / stop Postgres |
+
+## Rules that do not change without a decision entry
+
+- REST under `/api/v1`, bearer JWT, error shape `{"error": {"code", "message", "details"?}}`.
+- `user_id` always comes from the verified token, never the request body.
+- Jobs use a Postgres `job` table with `SELECT … FOR UPDATE SKIP LOCKED`. No Redis, no vector DB.
+- AI calls go through the provider adapter; `FakeProvider` is the default locally and in CI.
+- Error → lesson links resolve only through `content/taxonomy/error_map.yaml`.
+- Scores show as bands; numeric ranges stay behind the `scores_numeric` flag.
+  Every score surface says: *AI estimate – not an official TOPIK score*.
+- No copyrighted book text anywhere in the repo, DB, fixtures or prompts.
+
+See `docs/DECISIONS.md` and `docs/ROADMAP.md`.
